@@ -1,0 +1,75 @@
+@model IEnumerable<GroceryShop.Application.DTOs.SettingDto>
+@{
+    ViewData["Title"] = "Store Settings";
+    var groups = Model?.GroupBy(s => s.Category).OrderBy(g => g.Key) ?? Enumerable.Empty<IGrouping<string, GroceryShop.Application.DTOs.SettingDto>>();
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+    <li class="breadcrumb-item active">Settings</li>
+}
+
+<h4 class="fw-bold mb-4">Store Settings</h4>
+
+<!-- Category Tabs -->
+<ul class="nav nav-tabs mb-4" id="settingsTabs">
+    @foreach (var (g, i) in groups.Select((g, i) => (g, i)))
+    {
+        <li class="nav-item">
+            <button class="nav-link @(i == 0 ? "active" : "")" data-bs-toggle="tab"
+                    data-bs-target="#tab-@g.Key.Replace(" ", "_")">
+                @g.Key
+            </button>
+        </li>
+    }
+</ul>
+
+<div class="tab-content">
+    @foreach (var (g, i) in groups.Select((g, i) => (g, i)))
+    {
+        <div class="tab-pane fade @(i == 0 ? "show active" : "")" id="tab-@g.Key.Replace(" ", "_")">
+            <div class="card">
+                <div class="card-body">
+                    @foreach (var s in g)
+                    {
+                        <form asp-action="Update" method="post" class="mb-4">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="settingKey" value="@s.SettingKey" />
+                            <div class="row align-items-center g-3">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-medium mb-0">@s.Label</label>
+                                    <div class="text-muted" style="font-size:.75rem">@s.SettingKey</div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    @if (s.DataType == "Bool")
+                                    {
+                                        <select name="settingValue" class="form-select">
+                                            <option value="true"  selected="@(s.SettingValue == "true")">Enabled</option>
+                                            <option value="false" selected="@(s.SettingValue != "true")">Disabled</option>
+                                        </select>
+                                    }
+                                    else if (s.SettingKey.Contains("password") || s.SettingKey.Contains("Password"))
+                                    {
+                                        <input type="password" name="settingValue" value="@s.SettingValue"
+                                               class="form-control" autocomplete="new-password" />
+                                    }
+                                    else
+                                    {
+                                        <input type="@(s.DataType == "Int" ? "number" : "text")"
+                                               name="settingValue" value="@s.SettingValue"
+                                               class="form-control" />
+                                    }
+                                </div>
+                                <div class="col-12 col-md-2">
+                                    <button type="submit" class="btn btn-sm btn-primary w-100">
+                                        <i class="bi bi-save me-1"></i>Save
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        @if (!g.Last().SettingKey.Equals(s.SettingKey)) { <hr /> }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

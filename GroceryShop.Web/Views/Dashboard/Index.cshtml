@@ -1,0 +1,249 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats   = ViewBag.DashboardStats as GroceryShop.Application.DTOs.DashboardStatsDto;
+    var heatmap = ViewBag.Heatmap as List<GroceryShop.Application.DTOs.ActivityHeatmapDto> ?? new();
+    var reorder = ViewBag.Reorder as List<GroceryShop.Application.DTOs.ReorderSuggestionDto> ?? new();
+    string currency = "₹";
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item active">Dashboard</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Good @(DateTime.Now.Hour < 12 ? "Morning" : DateTime.Now.Hour < 17 ? "Afternoon" : "Evening"), @User.Identity?.Name?.Split(' ')[0] 👋</h4>
+        <p class="text-muted mb-0">Here's what's happening at your store today.</p>
+    </div>
+    <span class="text-muted small">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-green">
+            <div class="kpi-icon"><i class="bi bi-currency-rupee"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Today's Revenue</span>
+                <span class="kpi-value">@currency@(stats?.TodayRevenue.ToString("N0") ?? "0")</span>
+                <span class="kpi-sub">@(stats?.TodayOrders ?? 0) orders today</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-icon"><i class="bi bi-bag-check"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Pending Orders</span>
+                <span class="kpi-value">@(stats?.PendingOrders ?? 0)</span>
+                <span class="kpi-sub">Require action</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-orange">
+            <div class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Low Stock Items</span>
+                <span class="kpi-value">@(stats?.LowStockCount ?? 0)</span>
+                <a href="/products?lowStock=true" class="kpi-sub text-decoration-none">View all →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="kpi-card kpi-purple">
+            <div class="kpi-icon"><i class="bi bi-people"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Total Customers</span>
+                <span class="kpi-value">@(stats?.TotalCustomers ?? 0)</span>
+                <span class="kpi-sub">@(stats?.TotalProducts ?? 0) active products</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-graph-up me-2 text-primary"></i>Revenue — Last 7 Days</h6>
+                <span class="badge bg-primary-subtle text-primary">@currency@(stats?.MonthRevenue.ToString("N0")) this month</span>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="90"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-list-check me-2 text-success"></i>Recent Orders</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @if (stats?.RecentOrders?.Any() == true)
+                    {
+                        foreach (var order in stats.RecentOrders)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                                <div>
+                                    <a href="/orders/@order.OrderId" class="fw-medium text-decoration-none small">@order.OrderNumber</a>
+                                    <div class="text-muted" style="font-size:.75rem">@order.CustomerName</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="d-block fw-semibold small">@currency@order.TotalAmount.ToString("N2")</span>
+                                    <span class="badge @GetStatusBadge(order.Status) badge-sm">@order.Status</span>
+                                </div>
+                            </li>
+                        }
+                    }
+                    else { <li class="list-group-item text-center py-4 text-muted">No recent orders</li> }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Heatmap & Reorder -->
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-calendar-heat me-2 text-danger"></i>Order Activity Heatmap — Last 365 Days</h6>
+            </div>
+            <div class="card-body overflow-auto">
+                <div id="heatmap" class="heatmap-container"></div>
+                <div class="heatmap-legend mt-2">
+                    <span class="text-muted small me-2">Less</span>
+                    <span class="heatmap-cell level-0"></span>
+                    <span class="heatmap-cell level-1"></span>
+                    <span class="heatmap-cell level-2"></span>
+                    <span class="heatmap-cell level-3"></span>
+                    <span class="heatmap-cell level-4"></span>
+                    <span class="text-muted small ms-2">More</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-arrow-repeat me-2 text-warning"></i>Smart Reorder Suggestions</h6>
+                <span class="badge bg-warning-subtle text-warning">@reorder.Count</span>
+            </div>
+            <div class="card-body p-0">
+                @if (reorder.Any())
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var r in reorder.Take(6))
+                        {
+                            <li class="list-group-item px-3 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="small fw-medium">@r.Name</span>
+                                    <span class="badge @(r.DaysOfStockLeft <= 2 ? "bg-danger" : r.DaysOfStockLeft <= 7 ? "bg-warning text-dark" : "bg-success") badge-sm">
+                                        @r.DaysOfStockLeft days left
+                                    </span>
+                                </div>
+                                <div class="text-muted" style="font-size:.75rem">
+                                    Stock: @r.CurrentStock.ToString("N0") • Suggested: <strong>@r.SuggestedReorderQty.ToString("N0")</strong>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted"><i class="bi bi-check-circle-fill text-success fs-4 d-block mb-2"></i>All stock levels OK</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadge(string status) => status switch
+    {
+        "Delivered"  => "bg-success",
+        "Dispatched" => "bg-primary",
+        "Packed"     => "bg-info text-dark",
+        "Confirmed"  => "bg-secondary",
+        "Cancelled"  => "bg-danger",
+        _            => "bg-warning text-dark"
+    };
+}
+
+@section Scripts {
+<script>
+// Revenue Chart
+const dailyData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    stats?.DailyRevenue?.Select(d => new { date = d.Date.ToString("dd MMM"), revenue = d.Revenue, orders = d.OrderCount }) ?? Enumerable.Empty<object>()
+));
+
+if (dailyData.length > 0) {
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyData.map(d => d.date),
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: dailyData.map(d => d.revenue),
+                backgroundColor: 'rgba(26, 92, 46, 0.15)',
+                borderColor: '#1a5c2e',
+                borderWidth: 2,
+                borderRadius: 6,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+// Activity Heatmap
+(function() {
+    const heatmapData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        heatmap.Select(h => new { date = h.Date.ToString("yyyy-MM-dd"), count = h.OrderCount })
+    ));
+    const map = {};
+    heatmapData.forEach(d => map[d.date] = d.count);
+    const maxCount = Math.max(...heatmapData.map(d => d.count), 1);
+
+    const container = document.getElementById('heatmap');
+    if (!container) return;
+
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(start.getDate() - 364);
+
+    // Build weeks
+    let current = new Date(start);
+    while (current.getDay() !== 0) current.setDate(current.getDate() - 1);
+
+    const grid = document.createElement('div');
+    grid.className = 'd-flex gap-1';
+
+    while (current <= today) {
+        const week = document.createElement('div');
+        week.className = 'd-flex flex-column gap-1';
+        for (let d = 0; d < 7; d++) {
+            const cell = document.createElement('div');
+            const dateStr = current.toISOString().split('T')[0];
+            const count = map[dateStr] || 0;
+            const level = count === 0 ? 0 : count < maxCount * 0.25 ? 1 : count < maxCount * 0.5 ? 2 : count < maxCount * 0.75 ? 3 : 4;
+            cell.className = `heatmap-cell level-${level}`;
+            cell.title = `${dateStr}: ${count} orders`;
+            week.appendChild(cell);
+            current.setDate(current.getDate() + 1);
+        }
+        grid.appendChild(week);
+    }
+    container.appendChild(grid);
+})();
+</script>
+}

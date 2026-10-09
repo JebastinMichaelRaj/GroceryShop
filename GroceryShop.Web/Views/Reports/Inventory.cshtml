@@ -1,0 +1,87 @@
+@model IEnumerable<GroceryShop.Application.DTOs.InventoryValuationDto>
+@{
+    ViewData["Title"] = "Inventory Valuation";
+    var items = Model?.ToList() ?? new();
+    decimal totalCost   = items.Sum(i => i.CostValue);
+    decimal totalRetail = items.Sum(i => i.RetailValue);
+    decimal totalProfit = items.Sum(i => i.PotentialProfit);
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+    <li class="breadcrumb-item"><a href="#">Reports</a></li>
+    <li class="breadcrumb-item active">Inventory</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Inventory Valuation</h4>
+    <a href="/reports/export-inventory" class="btn btn-outline-success">
+        <i class="bi bi-download me-1"></i>Export Excel
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card text-center py-3">
+            <div class="text-muted small">Total Cost Value</div>
+            <div class="fw-bold fs-4 text-danger">₹@totalCost.ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card text-center py-3">
+            <div class="text-muted small">Total Retail Value</div>
+            <div class="fw-bold fs-4 text-primary">₹@totalRetail.ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card text-center py-3">
+            <div class="text-muted small">Potential Profit</div>
+            <div class="fw-bold fs-4 text-success">₹@totalProfit.ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 dt-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th class="text-end">Stock</th>
+                        <th class="text-end">Cost</th>
+                        <th class="text-end">Selling</th>
+                        <th class="text-end">Cost Value</th>
+                        <th class="text-end">Retail Value</th>
+                        <th class="text-end">Profit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-medium small">@i.Name</div>
+                                <code class="text-muted" style="font-size:.72rem">@i.SKU</code>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">@i.CategoryName</span></td>
+                            <td class="text-end">@i.StockQuantity.ToString("N1")</td>
+                            <td class="text-end text-muted">₹@i.CostPrice.ToString("N2")</td>
+                            <td class="text-end">₹@i.SellingPrice.ToString("N2")</td>
+                            <td class="text-end">₹@i.CostValue.ToString("N0")</td>
+                            <td class="text-end fw-medium">₹@i.RetailValue.ToString("N0")</td>
+                            <td class="text-end text-success fw-medium">₹@i.PotentialProfit.ToString("N0")</td>
+                            <td>
+                                <span class="badge @(i.StockStatus == "Low" ? "bg-danger" : i.StockStatus == "Reorder" ? "bg-warning text-dark" : "bg-success")">
+                                    @i.StockStatus
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

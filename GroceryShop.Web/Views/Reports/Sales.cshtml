@@ -1,0 +1,161 @@
+@model GroceryShop.Application.DTOs.SalesReportDto
+@{
+    ViewData["Title"] = "Sales Report";
+    var startDate = ViewBag.StartDate as DateTime? ?? DateTime.UtcNow.AddDays(-30);
+    var endDate   = ViewBag.EndDate   as DateTime? ?? DateTime.UtcNow;
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+    <li class="breadcrumb-item"><a href="#">Reports</a></li>
+    <li class="breadcrumb-item active">Sales</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <h4 class="fw-bold mb-0">Sales Report</h4>
+    <a href="/reports/export-sales?startDate=@startDate.ToString("yyyy-MM-dd")&endDate=@endDate.ToString("yyyy-MM-dd")"
+       class="btn btn-outline-success">
+        <i class="bi bi-download me-1"></i>Export Excel
+    </a>
+</div>
+
+<!-- Date Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-medium">From</label>
+                <input type="date" name="startDate" value="@startDate.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-medium">To</label>
+                <input type="date" name="endDate" value="@endDate.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            </div>
+            <div class="col-auto ms-auto d-flex gap-2">
+                <a href="?startDate=@DateTime.UtcNow.ToString("yyyy-MM-dd")&endDate=@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm">Today</a>
+                <a href="?startDate=@DateTime.UtcNow.AddDays(-6).ToString("yyyy-MM-dd")&endDate=@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm">7 Days</a>
+                <a href="?startDate=@DateTime.UtcNow.AddDays(-29).ToString("yyyy-MM-dd")&endDate=@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm">30 Days</a>
+                <a href="?startDate=@DateTime.UtcNow.AddDays(1 - DateTime.UtcNow.Day).ToString("yyyy-MM-dd")&endDate=@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary btn-sm">This Month</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <!-- KPI Summary -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Total Orders</div>
+                <div class="fw-bold fs-4">@Model.TotalOrders.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Revenue</div>
+                <div class="fw-bold fs-5 text-success">₹@Model.TotalRevenue.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Avg Order</div>
+                <div class="fw-bold fs-5">₹@Model.AvgOrderValue.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Discounts</div>
+                <div class="fw-bold fs-5 text-warning">₹@Model.TotalDiscounts.ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Delivered</div>
+                <div class="fw-bold fs-5 text-success">@Model.DeliveredOrders</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card text-center py-3 px-2">
+                <div class="text-muted small">Cancelled</div>
+                <div class="fw-bold fs-5 text-danger">@Model.CancelledOrders</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Revenue Chart -->
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-header"><h6 class="mb-0 fw-semibold">Daily Revenue</h6></div>
+                <div class="card-body"><canvas id="salesChart" height="120"></canvas></div>
+            </div>
+        </div>
+        <!-- Top Products -->
+        <div class="col-12 col-lg-4">
+            <div class="card h-100">
+                <div class="card-header"><h6 class="mb-0 fw-semibold">Top Products</h6></div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var (p, i) in Model.TopProducts.Select((p, i) => (p, i)))
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:.7rem">@(i+1)</span>
+                                    <div>
+                                        <div class="small fw-medium">@p.Name</div>
+                                        <code class="text-muted" style="font-size:.7rem">@p.SKU</code>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-semibold small">₹@p.TotalRevenue.ToString("N0")</div>
+                                    <div class="text-muted" style="font-size:.72rem">@p.TotalQtySold.ToString("N1") sold</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">No data for selected period.</div>
+}
+
+@section Scripts {
+<script>
+const daily = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model?.DailyBreakdown?.Select(d => new { date = d.Date.ToString("dd MMM"), rev = d.Revenue, orders = d.OrderCount }) ?? Enumerable.Empty<object>()
+));
+if (daily.length > 0 && document.getElementById('salesChart')) {
+    new Chart(document.getElementById('salesChart'), {
+        type: 'line',
+        data: {
+            labels: daily.map(d => d.date),
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: daily.map(d => d.rev),
+                borderColor: '#1a5c2e',
+                backgroundColor: 'rgba(26,92,46,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+</script>
+}

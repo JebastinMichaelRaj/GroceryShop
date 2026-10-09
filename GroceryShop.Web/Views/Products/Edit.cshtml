@@ -1,0 +1,53 @@
+@using GroceryShop.Application.DTOs
+@model ProductDto
+@{ ViewBag.Title = "Edit Product"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit Product</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Edit" asp-route-id="@Model.ProductId" method="post">
+        
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Product Name</label><input type="text" name="Name" value="@Model.Name" class="form-control" required /></div>
+            <div class="col-md-3 mb-3"><label class="form-label">SKU</label><input type="text" name="SKU" value="@Model.SKU" class="form-control" required /></div>
+            <div class="col-md-3 mb-3"><label class="form-label">Barcode</label><input type="text" name="Barcode" value="@Model.Barcode" class="form-control" /></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Category</label>
+                <select name="CategoryId" class="form-select" required>
+                    @if(ViewBag.Categories != null) {
+                        foreach(var cat in (IEnumerable<CategoryDto>)ViewBag.Categories) {
+                            <option value="@cat.CategoryId" selected="@(cat.CategoryId == Model.CategoryId ? "selected" : null)">@cat.Name</option>
+                        }
+                    } else {
+                        <option value="@Model.CategoryId">Retain Category</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 mb-3"><label class="form-label">Unit ID</label><input type="number" name="UnitId" class="form-control" value="@Model.UnitId" required /></div>
+            <div class="col-md-3 mb-3"><label class="form-label">Weight</label><input type="number" name="Weight" class="form-control" step="0.01" value="@Model.Weight" /></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label">Cost Price</label><input type="number" name="CostPrice" class="form-control" step="0.01" value="@Model.CostPrice" required /></div>
+            <div class="col-md-4 mb-3"><label class="form-label">Selling Price</label><input type="number" name="SellingPrice" class="form-control" step="0.01" value="@Model.SellingPrice" required /></div>
+            <div class="col-md-4 mb-3"><label class="form-label">MRP (Optional)</label><input type="number" name="MRP" class="form-control" step="0.01" value="@Model.MRP" /></div>
+        </div>
+
+        <!-- Stock Quantity is edited via Inventory Actions, low stock thresholds here -->
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Low Stock Threshold</label><input type="number" name="LowStockThreshold" class="form-control" step="0.01" value="@Model.LowStockThreshold" /></div>
+            <div class="col-md-6 mb-3"><label class="form-label">Reorder Level</label><input type="number" name="ReorderLevel" class="form-control" step="0.01" value="@Model.ReorderLevel" /></div>
+        </div>
+
+        <div class="mb-3"><label class="form-label">Description</label><textarea name="Description" class="form-control" rows="3">@Model.Description</textarea></div>
+        
+        <div class="row mb-3">
+            <div class="col-md-3 form-check"><input type="checkbox" name="IsFeatured" value="true" checked="@Model.IsFeatured" class="form-check-input" id="feat" /><label class="form-check-label" for="feat">Is Featured</label></div>
+            <div class="col-md-3 form-check"><input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" class="form-check-input" id="actv" /><label class="form-check-label" for="actv">Is Active</label></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Product Details</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

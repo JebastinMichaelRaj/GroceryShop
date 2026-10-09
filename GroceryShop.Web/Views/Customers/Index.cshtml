@@ -1,0 +1,45 @@
+@model IEnumerable<dynamic>
+@{ ViewBag.Title = "Customers"; }
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Customers</h1>
+    <a href="@Url.Action("Create")" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> Add Customer</a>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered dt-table" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Loyalty Tier</th>
+                        <th>Total Spend</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null) {
+                        foreach (var c in Model) {
+                            <tr>
+                                <td>@c.CustomerId</td>
+                                <td>@c.FullName</td>
+                                <td>@c.Email</td>
+                                <td>@c.Phone</td>
+                                <td>@c.LoyaltyTier (@c.LoyaltyPoints pts)</td>
+                                <td>@c.TotalSpend</td>
+                                <td>
+                                    <a href="@Url.Action("Edit", new { id = c.CustomerId })" class="btn btn-sm btn-primary">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@c.CustomerId" method="post" style="display:inline;" onsubmit="return confirm('Delete customer?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Del</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

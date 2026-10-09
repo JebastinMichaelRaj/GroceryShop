@@ -1,0 +1,15 @@
+@using GroceryShop.Application.DTOs
+@model CreateUserRequest
+@{ ViewBag.Title = "Create User"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Create User</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" asp-for="FullName" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" asp-for="Email" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Phone</label><input type="text" asp-for="PhoneNumber" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" asp-for="Password" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Role ID</label><input type="number" asp-for="RoleId" class="form-control" value="2" required /></div>
+        <button type="submit" class="btn btn-primary">Save User</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

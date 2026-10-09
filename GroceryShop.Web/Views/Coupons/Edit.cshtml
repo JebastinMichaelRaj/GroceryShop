@@ -1,0 +1,15 @@
+@{ ViewBag.Title = "Edit Coupon"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit Coupon</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Edit" method="post">
+        <div class="mb-3"><label class="form-label">Coupon Code</label><input type="text" class="form-control" name="Code" value="SUMMER10" required /></div>
+        <div class="mb-3"><label class="form-label">Coupon Type</label>
+            <select class="form-select" name="CouponType">
+                <option value="Percentage" selected>Percentage</option><option value="Fixed">Fixed</option>
+            </select>
+        </div>
+        <div class="mb-3"><label class="form-label">Discount Value</label><input type="number" class="form-control" name="DiscountValue" value="10.00" /></div>
+        <button type="submit" class="btn btn-primary" onclick="alert('Proceeding with update API connection...'); return false;">Update Coupon</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

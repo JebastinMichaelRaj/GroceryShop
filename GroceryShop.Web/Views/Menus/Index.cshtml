@@ -1,0 +1,42 @@
+@using GroceryShop.Application.DTOs
+@model IEnumerable<MenuDto>
+@{
+    ViewBag.Title = "Menus";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Menus</h1>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered dt-table" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Parent</th>
+                        <th>URL</th>
+                        <th>Controller / Action</th>
+                        <th>Order</th>
+                        <th>Active</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null)
+                    {
+                        foreach (var menu in Model)
+                        {
+                            <tr>
+                                <td>@menu.Title</td>
+                                <td>@menu.ParentTitle</td>
+                                <td>@menu.Url</td>
+                                <td>@menu.Controller / @menu.Action</td>
+                                <td>@menu.DisplayOrder</td>
+                                <td>@(menu.IsActive ? "Yes" : "No")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

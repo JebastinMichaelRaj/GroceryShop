@@ -1,0 +1,11 @@
+@{ ViewBag.Title = "Create Customer"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Create Customer</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" class="form-control" name="FullName" required /></div>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" name="Email" required /></div>
+        <div class="mb-3"><label class="form-label">Phone</label><input type="text" class="form-control" name="Phone" /></div>
+        <button type="submit" class="btn btn-primary" onclick="alert('This will invoke the underlying API when implemented.'); return false;">Save Dummy Record</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

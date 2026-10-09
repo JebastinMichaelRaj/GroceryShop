@@ -1,0 +1,14 @@
+@using GroceryShop.Application.DTOs
+@model UpdateUserRequest
+@{ ViewBag.Title = "Edit User"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit User</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Edit" method="post">
+        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" asp-for="FullName" class="form-control" value="John Doe" required /></div>
+        <div class="mb-3"><label class="form-label">Phone</label><input type="text" asp-for="PhoneNumber" class="form-control" /></div>
+        <div class="mb-3"><label class="form-label">Role ID</label><input type="number" asp-for="RoleId" class="form-control" value="2" /></div>
+        <div class="mb-3 form-check"><input type="checkbox" asp-for="IsActive" class="form-check-input" checked id="isActive"/><label class="form-check-label" for="isActive">Is Active</label></div>
+        <button type="submit" class="btn btn-primary" onclick="alert('Proceeding with update API connection...'); return false;">Update User</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

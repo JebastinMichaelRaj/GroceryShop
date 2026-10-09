@@ -1,0 +1,22 @@
+@using GroceryShop.Application.DTOs
+@model CreateCouponRequest
+@{ ViewBag.Title = "Create Coupon"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Create Coupon</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <div class="mb-3"><label class="form-label">Coupon Code</label><input type="text" asp-for="Code" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Coupon Type</label>
+            <select asp-for="CouponType" class="form-select">
+                <option value="Percentage">Percentage</option><option value="Fixed">Fixed</option><option value="FreeDelivery">FreeDelivery</option>
+            </select>
+        </div>
+        <div class="mb-3"><label class="form-label">Discount Value</label><input type="number" asp-for="DiscountValue" class="form-control" value="0.00" step="0.01" /></div>
+        <div class="mb-3"><label class="form-label">Min Order Amount</label><input type="number" asp-for="MinOrderAmount" class="form-control" value="0.00" step="0.01" /></div>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Start Date</label><input type="date" name="StartDate" class="form-control" required/></div>
+            <div class="col-md-6 mb-3"><label class="form-label">End Date</label><input type="date" name="EndDate" class="form-control" required/></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Coupon</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

@@ -1,0 +1,16 @@
+@{ ViewBag.Title = "Edit Permissions"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit Permission Details</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Save" method="post">
+        <div class="mb-3"><label class="form-label">Role ID</label><input type="number" class="form-control" name="RoleId" value="1" required /></div>
+        <div class="mb-3"><label class="form-label">Menu ID</label><input type="number" class="form-control" name="MenuId" value="5" required /></div>
+        
+        <div class="mb-3 form-check"><input type="checkbox" name="CanView" value="true" checked class="form-check-input" id="cv"/><label class="form-check-label" for="cv">Can View</label></div>
+        <div class="mb-3 form-check"><input type="checkbox" name="CanAdd" value="true" checked class="form-check-input" id="ca"/><label class="form-check-label" for="ca">Can Add</label></div>
+        <div class="mb-3 form-check"><input type="checkbox" name="CanEdit" value="true" checked class="form-check-input" id="ce"/><label class="form-check-label" for="ce">Can Edit</label></div>
+        <div class="mb-3 form-check"><input type="checkbox" name="CanDelete" value="true" class="form-check-input" id="cd"/><label class="form-check-label" for="cd">Can Delete</label></div>
+
+        <button type="submit" class="btn btn-primary" onclick="alert('Proceeding with API connection...'); return false;">Save Permissions</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

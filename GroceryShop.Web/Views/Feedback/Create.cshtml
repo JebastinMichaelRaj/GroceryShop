@@ -1,0 +1,11 @@
+@{ ViewBag.Title = "Create Feedback"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Add Internal Review</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <div class="mb-3"><label class="form-label">Product ID</label><input type="number" class="form-control" name="ProductId" required /></div>
+        <div class="mb-3"><label class="form-label">Rating (1-5)</label><input type="number" class="form-control" name="Rating" min="1" max="5" value="5" required /></div>
+        <div class="mb-3"><label class="form-label">Review Body</label><textarea class="form-control" name="Body"></textarea></div>
+        <button type="submit" class="btn btn-primary" onclick="alert('Proceeding with API connection...'); return false;">Submit Review</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

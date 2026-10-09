@@ -1,0 +1,179 @@
+@model GroceryShop.Application.Common.PagedResult<GroceryShop.Application.DTOs.UserDto>
+@{
+    ViewData["Title"] = "User Management";
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+    <li class="breadcrumb-item active">Users</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Users & Staff</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+        <i class="bi bi-person-plus me-1"></i>Add User
+    </button>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <input type="text" name="search" placeholder="Search name or email..." class="form-control" />
+            </div>
+            <div class="col-12 col-md-3">
+                <select name="roleId" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="1">Super Admin</option>
+                    <option value="2">Admin</option>
+                    <option value="3">Staff</option>
+                    <option value="4">User</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <select name="isActive" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Last Login</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model?.Items?.Any() == true)
+                    {
+                        foreach (var u in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@(string.IsNullOrEmpty(u.AvatarUrl) ? "/img/default-avatar.svg" : u.AvatarUrl)"
+                                             width="36" height="36" class="rounded-circle object-fit-cover" />
+                                        <div>
+                                            <div class="fw-medium">@u.FullName</div>
+                                            <small class="text-muted">@u.Email</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge @GetRoleBadge(u.RoleName)">@u.RoleName</span>
+                                </td>
+                                <td class="text-muted small">@(u.PhoneNumber ?? "—")</td>
+                                <td class="text-muted small">@(u.LastLoginAt.HasValue ? u.LastLoginAt.Value.ToString("dd MMM HH:mm") : "Never")</td>
+                                <td>
+                                    <span class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(u.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-sm btn-outline-primary"
+                                                onclick="editUser(@u.UserId, '@u.FullName', '@u.PhoneNumber', @u.RoleId, @u.IsActive.ToString().ToLower())">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        @if (u.UserId != 1)
+                                        {
+                                            <form method="post" action="/users/@u.UserId/delete" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-sm btn-outline-danger" data-confirm-delete="Delete @u.FullName?">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-center py-5 text-muted">No users found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Add New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="FullName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Phone</label>
+                        <input type="tel" name="PhoneNumber" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="Password" class="form-control" minlength="8" required />
+                        <div class="form-text">Minimum 8 characters with uppercase, lowercase, digit, and special character.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Role <span class="text-danger">*</span></label>
+                        <select name="RoleId" class="form-select" required>
+                            <option value="2">Admin</option>
+                            <option value="3">Staff</option>
+                            <option value="4">User</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetRoleBadge(string role) => role switch {
+        "SuperAdmin" => "bg-danger",
+        "Admin"      => "bg-primary",
+        "Staff"      => "bg-info text-dark",
+        _            => "bg-secondary"
+    };
+}
+
+@section Scripts {
+<script>
+function editUser(id, name, phone, roleId, isActive) {
+    // In production: open edit modal pre-filled with values
+    window.location.href = `/users/${id}/edit`;
+}
+</script>
+}

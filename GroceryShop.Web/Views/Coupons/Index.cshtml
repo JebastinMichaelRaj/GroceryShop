@@ -1,0 +1,44 @@
+@using GroceryShop.Application.DTOs
+@model IEnumerable<CouponDto>
+@{
+    ViewBag.Title = "Coupons";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Coupons</h1>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered dt-table" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Type</th>
+                        <th>Discount</th>
+                        <th>Min Order</th>
+                        <th>Used / Limit</th>
+                        <th>Valid Until</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null)
+                    {
+                        foreach (var coupon in Model)
+                        {
+                            <tr>
+                                <td>@coupon.Code</td>
+                                <td>@coupon.CouponType</td>
+                                <td>@coupon.DiscountValue</td>
+                                <td>@coupon.MinOrderAmount</td>
+                                <td>@coupon.UsedCount / @(coupon.UsageLimitTotal.HasValue ? coupon.UsageLimitTotal.ToString() : "∞")</td>
+                                <td>@coupon.EndDate.ToString("g")</td>
+                                <td>@(coupon.IsActive && !coupon.IsExpired ? "Active" : "Inactive/Expired")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

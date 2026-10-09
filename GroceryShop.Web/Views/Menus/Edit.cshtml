@@ -1,0 +1,11 @@
+@{ ViewBag.Title = "Edit Menu"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit Menu</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Edit" method="post">
+        <div class="mb-3"><label class="form-label">Menu Title</label><input type="text" class="form-control" name="Title" value="Dashboard" required /></div>
+        <div class="mb-3"><label class="form-label">Icon (Bootstrap Class)</label><input type="text" class="form-control" name="Icon" value="bi-speedometer2" /></div>
+        <div class="mb-3 form-check"><input type="checkbox" name="IsActive" value="true" checked class="form-check-input" id="actv"/><label class="form-check-label" for="actv">Is Active</label></div>
+        <button type="submit" class="btn btn-primary" onclick="alert('Proceeding with API connection...'); return false;">Update Menu</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

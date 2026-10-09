@@ -1,0 +1,14 @@
+@using GroceryShop.Application.DTOs
+@model CategoryDto
+@{ ViewBag.Title = "Edit Category"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0 text-gray-800">Edit Category</h1></div>
+<div class="card shadow mb-4"><div class="card-body">
+    <form asp-action="Edit" asp-route-id="@Model.CategoryId" method="post">
+        <div class="mb-3"><label class="form-label">Name</label><input type="text" name="Name" value="@Model.Name" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Description</label><textarea name="Description" class="form-control">@Model.Description</textarea></div>
+        <div class="mb-3"><label class="form-label">Display Order</label><input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control" /></div>
+        <div class="mb-3 form-check"><input type="checkbox" name="IsActive" value="true" @(Model.IsActive ? "checked" : "") class="form-check-input" id="isActive" /><label class="form-check-label" for="isActive">Is Active</label></div>
+        <button type="submit" class="btn btn-primary">Update Category</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+    </form>
+</div></div>

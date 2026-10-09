@@ -1,0 +1,104 @@
+@* Orders/Index.cshtml *@
+@model GroceryShop.Application.Common.PagedResult<GroceryShop.Application.DTOs.OrderDto>
+@{
+    ViewData["Title"] = "Orders";
+}
+@section Breadcrumb {
+    <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+    <li class="breadcrumb-item active">Orders</li>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Orders</h4>
+        <p class="text-muted mb-0">@(Model?.TotalCount ?? 0) total orders</p>
+    </div>
+</div>
+
+<!-- Status Quick Filters -->
+<div class="d-flex gap-2 flex-wrap mb-4">
+    @foreach (var s in new[] { "", "Pending", "Confirmed", "Packed", "Dispatched", "Delivered", "Cancelled" })
+    {
+        <a href="?status=@s"
+           class="btn btn-sm @(ViewBag.Filter?.status?.ToString() == s ? "btn-primary" : "btn-outline-secondary")">
+            @(string.IsNullOrEmpty(s) ? "All" : s)
+        </a>
+    }
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <input type="text" name="search" value="@ViewBag.Filter?.search" class="form-control" placeholder="Order # or customer name..." />
+            </div>
+            <div class="col-6 col-md-2">
+                <input type="date" name="startDate" value="@(((DateTime?)ViewBag.Filter?.startDate)?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-6 col-md-2">
+                <input type="date" name="endDate" value="@(((DateTime?)ViewBag.Filter?.endDate)?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+                <a href="/orders" class="btn btn-outline-secondary">Clear</a>
+                <a href="/reports/sales" class="btn btn-outline-secondary ms-auto">
+                    <i class="bi bi-bar-chart me-1"></i>Sales Report
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model?.Items?.Any() == true)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model.Items)
+                        {
+                            <tr>
+                                <td><a href="/orders/@o.OrderId" class="fw-medium text-decoration-none">@o.OrderNumber</a></td>
+                                <td>
+                                    <div>@o.CustomerName</div>
+                                    <small class="text-muted">@o.CustomerEmail</small>
+                                </td>
+                                <td><span class="badge bg-secondary-subtle text-secondary">@o.ItemCount items</span></td>
+                                <td class="fw-semibold">₹@o.TotalAmount.ToString("N2")</td>
+                                <td>
+                                    <span class="badge status-@o.Status.ToLower()">@o.Status</span>
+                                </td>
+                                <td><small>@o.CreatedAt.ToString("dd MMM yyyy HH:mm")</small></td>
+                                <td>
+                                    <a href="/orders/@o.OrderId" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-bag-x fs-1 d-block mb-3"></i>
+                <h5>No orders found</h5>
+            </div>
+        }
+    </div>
+</div>

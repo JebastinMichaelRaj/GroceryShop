@@ -1,0 +1,155 @@
+@{
+    ViewBag.Title = "Create New Order";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Point of Sale (Create Order)</h1>
+</div>
+
+<div class="row">
+    <!-- Items Panel -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Scan / Add Items</h6>
+            </div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input type="number" id="productIdInput" class="form-control" placeholder="Enter Product ID (Try 1 or 2)">
+                    <input type="number" id="qtyInput" class="form-control" placeholder="Qty" value="1" style="max-width: 100px;">
+                    <input type="number" id="priceInput" class="form-control" placeholder="Unit Price" value="10.00" style="max-width: 150px;">
+                    <button class="btn btn-outline-secondary" type="button" id="addItemBtn">Add to Cart</button>
+                </div>
+                
+                <table class="table table-bordered" id="cartTable">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Line Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Items will be appended here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Panel -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Order Summary</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Customer ID</label>
+                    <input type="number" id="customerIdInput" class="form-control" value="1">
+                    <small class="text-muted">For testing, use Customer ID 1</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Coupon Code (Optional)</label>
+                    <input type="text" id="couponInput" class="form-control" placeholder="e.g. WELCOME10">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select id="paymentMethodInput" class="form-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                    </select>
+                </div>
+                
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Total:</strong>
+                    <strong id="cartTotal">0.00</strong>
+                </div>
+                
+                <button type="button" id="checkoutBtn" class="btn btn-success w-100 mt-3">Place Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const cart = [];
+        
+        document.getElementById('addItemBtn').addEventListener('click', function() {
+            const pid = parseInt(document.getElementById('productIdInput').value);
+            const qty = parseFloat(document.getElementById('qtyInput').value);
+            const price = parseFloat(document.getElementById('priceInput').value);
+            
+            if(!pid || !qty || !price) {
+                alert("Please fill all item fields");
+                return;
+            }
+            
+            cart.push({ productId: pid, quantity: qty, unitPrice: price });
+            renderCart();
+        });
+        
+        function renderCart() {
+            const tbody = document.querySelector('#cartTable tbody');
+            tbody.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const lineTotal = item.quantity * item.unitPrice;
+                total += lineTotal;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.productId}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.unitPrice.toFixed(2)}</td>
+                        <td>${lineTotal.toFixed(2)}</td>
+                        <td><button class="btn btn-sm btn-danger" onclick="removeItem(${index})">X</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('cartTotal').innerText = total.toFixed(2);
+        }
+        
+        window.removeItem = function(index) {
+            cart.splice(index, 1);
+            renderCart();
+        };
+        
+        document.getElementById('checkoutBtn').addEventListener('click', function() {
+            if(cart.length === 0) {
+                alert("Cart is empty");
+                return;
+            }
+            
+            const req = {
+                customerId: parseInt(document.getElementById('customerIdInput').value),
+                couponCode: document.getElementById('couponInput').value || null,
+                paymentMethod: document.getElementById('paymentMethodInput').value,
+                notes: "Placed via Web POS",
+                items: cart
+            };
+            
+            fetch('@Url.Action("CreateOrder", "Orders")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(req)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    window.location.href = data.url;
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Something went wrong during checkout.');
+            });
+        });
+    </script>
+}
